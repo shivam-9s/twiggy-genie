@@ -1,0 +1,1069 @@
+/* Each theme uses the same fixed geometry. Controls never move with the plate. */
+#hero {
+  --sky: #063b33;
+  --rim: #247659;
+  --accent: #ffbf60;
+  --orbit: 255 221 146;
+  --diameter: clamp(280px, 26vw, 370px);
+  --cx: 75%;
+}
+#hero[data-flavour="rose"] {
+  --sky: #531533;
+  --rim: #ac3a56;
+  --accent: #ffcea0;
+}
+#hero[data-flavour="fire"] {
+  --sky: #501d10;
+  --rim: #be4818;
+  --accent: #ffce69;
+}
+#hero[data-flavour="indigo"] {
+  --sky: #172548;
+  --rim: #40528a;
+  --accent: #ffc869;
+}
+#hero.loaded:not(.open) #ambience {
+  background: var(--sky);
+  transition: background-color 1.05s;
+  overflow: hidden;
+}
+#ambience {
+  pointer-events: none;
+}
+#hero.loaded #ambience::before {
+  background:
+    radial-gradient(ellipse at 19% 50%, transparent, #0002 64%, #00131059),
+    repeating-linear-gradient(130deg, transparent 0 3px, #ffffff04 3px 4px);
+  animation: none;
+}
+.haze,
+.halo,
+#garnish {
+  display: none;
+}
+.loaded .haze,
+.loaded .halo,
+.loaded #garnish {
+  display: block;
+  position: absolute;
+}
+.haze {
+  width: 94%;
+  height: 220%;
+  left: 24%;
+  top: -60%;
+  background: var(--rim);
+  mask-image: radial-gradient(ellipse at center, black 15%, transparent 68%);
+  transition: background-color 1s;
+  animation: bloom 6s ease-in-out infinite alternate;
+}
+@keyframes bloom {
+  to {
+    transform: translate(12%, 4%) scale(1.24);
+  }
+}
+.halo,
+#dishes {
+  position: absolute;
+  width: var(--diameter);
+  aspect-ratio: 1;
+  top: 47%;
+  left: var(--cx);
+  transform: translate(-50%, -50%);
+}
+.halo,
+.halo::before,
+.halo::after,
+.etch,
+.turning,
+.plate,
+.plate .photo,
+.dishFrame {
+  border-radius: 50%;
+}
+.halo {
+  outline: 1px solid rgb(var(--orbit) / 0.4);
+  outline-offset: 14px;
+  box-shadow:
+    0 0 0 42px #ffffff08,
+    0 0 0 90px #ffffff07,
+    0 0 0 170px #fff9cf08;
+}
+.halo::before,
+.halo::after,
+.turning,
+.etch {
+  position: absolute;
+  content: "";
+}
+.halo::before {
+  inset: -12%;
+  border: 1px dashed rgb(var(--orbit) / 0.5);
+  animation: spinDish 48s linear infinite;
+}
+.halo::after {
+  inset: -46%;
+  border: 1px solid rgb(var(--orbit) / 0.25);
+}
+.etch {
+  inset: -23%;
+  background: repeating-conic-gradient(
+    rgb(var(--orbit) / 0.45) 0 0.35deg,
+    transparent 0.5deg 4deg
+  );
+  mask-image: radial-gradient(closest-side, transparent 96%, #000 96.5%);
+  animation: spinDish 35s infinite linear reverse;
+}
+.turning {
+  inset: -11.8%;
+  animation: spinDish 14s infinite linear;
+}
+.turning::before,
+.turning::after {
+  position: absolute;
+  content: "";
+  left: 50%;
+  margin-left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  box-shadow: 0 0 18px #ffda85;
+  border-radius: 50%;
+}
+.turning::after {
+  top: auto;
+  bottom: -6px;
+}
+.dishFrame,
+.plate {
+  position: absolute;
+  inset: 0;
+}
+.dishFrame {
+  animation: serve 0.9s cubic-bezier(0.16, 0.83, 0.22, 1) both;
+  box-shadow:
+    0 23px 33px #0010077a,
+    0 3px 10px #28130045;
+}
+.outgoing {
+  animation: clearPlate 0.69s cubic-bezier(0.44, 0, 0.58, 1) both;
+}
+.plate {
+  padding: 3.2%;
+  background: radial-gradient(
+    closest-side,
+    #060d08 90%,
+    #f2d0a1 91%,
+    #61432b 92%,
+    #ba7744 93%,
+    #603611 94%,
+    #fee39d 95%,
+    #bd7b40 96%,
+    #7a4327 97%,
+    #ffeabd 98%,
+    #a4693a 99%
+  );
+  animation: driftPlate 8s ease-in-out infinite alternate;
+}
+.plate .photo {
+  height: 100%;
+  background-size: 345% 345%;
+  box-shadow:
+    inset 3px 10px 18px #260a0070,
+    inset 0 0 4px 2px #21090089;
+}
+.plate .photo.pantry {
+  background-size: 452% 452%;
+}
+@keyframes spinDish {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes driftPlate {
+  0% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(4deg) scale(1.035);
+  }
+  100% {
+    transform: rotate(15deg);
+  }
+}
+@keyframes serve {
+  0% {
+    opacity: 0;
+    transform: translate(74%, 45%) rotate(68deg) scale(0.45);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-2%, -2%) rotate(-5deg) scale(1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes clearPlate {
+  to {
+    opacity: 0;
+    transform: translate(-56%, -74%) rotate(-83deg) scale(0.42);
+  }
+}
+#hero.open #spot {
+  display: none;
+}
+#featured {
+  position: absolute;
+  left: var(--cx);
+  bottom: 22px;
+  translate: -50% 0;
+  min-width: 212px;
+  max-width: 36%;
+  border-radius: 18px;
+  padding: 10px 11px 10px 17px;
+  gap: 20px;
+  justify-content: space-between;
+  color: #211e18;
+  text-align: left;
+  background: #fffaf1f5;
+  border: 1px solid #fff8;
+  box-shadow: 0 8px 28px #13090450;
+  backdrop-filter: blur(13px);
+  z-index: 2;
+}
+#featured:hover {
+  background: white;
+  transform: translateY(-3px);
+}
+#featured b,
+#featured small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dishDesc {
+  min-width: 0;
+}
+#featured b {
+  font-size: 16px;
+  letter-spacing: -0.25px;
+}
+#featured small {
+  font-size: 13px;
+  color: #614831;
+  margin-top: 3px;
+  font-weight: 550;
+}
+.openDish {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: white;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s;
+}
+#featured:hover .openDish {
+  transform: rotate(-35deg);
+}
+#pages {
+  display: flex;
+  gap: 0;
+  position: absolute;
+  right: 19px;
+  top: 45%;
+  translate: 0 -50%;
+  flex-direction: column;
+  z-index: 1;
+}
+.pageDot {
+  width: 35px;
+  height: 29px;
+  padding: 0;
+  position: relative;
+}
+.pageDot:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #ffffff76;
+  border-radius: 50%;
+  transition: 0.25s;
+}
+.pageDot:hover:before,
+.pageDot[aria-pressed="true"]:before {
+  background: #ffefce;
+  scale: 1.25;
+}
+.pageDot[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--accent) calc(1turn * var(--progress)),
+    #ffffff29 0
+  );
+  mask-image: radial-gradient(closest-side, transparent 78%, black 80%);
+}
+#hero #motion {
+  right: 19px;
+  bottom: 22px;
+  top: auto;
+}
+#motion:hover {
+  scale: 1.1;
+}
+#garnish {
+  inset: 0;
+}
+.g {
+  position: absolute;
+  width: 5%;
+  animation: toss 3.8s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.63s);
+}
+.g svg {
+  filter: drop-shadow(1px 8px 5px #0423093b);
+  display: block;
+  width: 100%;
+  animation: twist 5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.83s);
+}
+.g0 {
+  left: 53%;
+  top: 14%;
+  rotate: -24deg;
+}
+.g1 {
+  left: 54%;
+  top: 60%;
+  width: 7%;
+  rotate: 20deg;
+}
+.g2 {
+  left: 89%;
+  top: 9%;
+  width: 5.6%;
+}
+.g3 {
+  left: 89%;
+  top: 72%;
+  rotate: 88deg;
+  width: 4.5%;
+}
+.g4 {
+  left: 44%;
+  top: 35%;
+  width: 2.6%;
+}
+.g5 {
+  left: 59%;
+  top: 40%;
+  width: 2%;
+}
+.g6 {
+  left: 92%;
+  top: 55%;
+  width: 1.8%;
+}
+.g7 {
+  left: 49%;
+  top: 77%;
+  width: 3%;
+  rotate: 8deg;
+}
+.g8 {
+  left: 82%;
+  top: 90%;
+  width: 3.4%;
+  rotate: 35deg;
+}
+.g9 {
+  left: 39%;
+  top: 14%;
+  width: 1.3%;
+}
+.g4 svg,
+.g5 svg,
+.g6 svg,
+.g9 svg {
+  animation: twinkle 2.8s infinite ease-in-out;
+}
+@keyframes twist {
+  to {
+    transform: rotate(48deg) scale(1.07);
+  }
+}
+@keyframes toss {
+  0% {
+    transform: translate(-8px, -12px);
+  }
+  to {
+    transform: translate(10px, 14px);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0.6) rotate(0);
+    opacity: 0.58;
+  }
+  50% {
+    transform: scale(1.15) rotate(90deg);
+    opacity: 1;
+  }
+}
+#hero h1 em {
+  color: var(--accent);
+  transition: color 1s;
+}
+#flourish {
+  position: relative;
+  display: inline-block;
+  animation: lift 0.7s 0.12s backwards;
+}
+#flourish svg {
+  position: absolute;
+  width: 101%;
+  left: 0;
+  top: 95%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-dasharray: 440;
+  animation: ink 5.3s infinite ease-in-out;
+}
+@keyframes ink {
+  0%,
+  6% {
+    stroke-dashoffset: 440;
+  }
+  30%,
+  82% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -440;
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(15px) rotate(-4deg);
+    opacity: 0;
+  }
+}
+#hero:not(.open) #composer {
+  position: relative;
+  animation: lightBox 3.4s infinite ease-in-out;
+}
+@keyframes lightBox {
+  0%,
+  100% {
+    box-shadow:
+      0 6px 24px #1116,
+      0 0 0 1px #ffedb76b;
+  }
+  50% {
+    box-shadow:
+      0 6px 24px #1115,
+      0 0 0 6px #ffedb729,
+      0 0 45px #ffc25750;
+  }
+}
+#hero:not(.open) #composer:focus-within {
+  animation: none;
+  outline: 3px solid #ffb861;
+}
+#composer span .ic,
+.eyebrow:before {
+  animation: twinkle 3s ease-in-out infinite;
+}
+#send .ic {
+  animation: nudge 2.8s ease-in-out infinite;
+}
+@keyframes nudge {
+  0%,
+  65%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: translateX(-4px);
+  }
+  88% {
+    transform: translateX(4px);
+  }
+}
+.logo img {
+  animation: logoSpin 6.4s infinite cubic-bezier(0.54, 0, 0.25, 1);
+}
+@keyframes logoSpin {
+  0%,
+  68% {
+    transform: rotate(-8deg);
+  }
+  82% {
+    transform: rotate(89deg) scale(1.17);
+  }
+  100% {
+    transform: rotate(352deg);
+  }
+}
+#hero:not(.open) .ideas button {
+  animation: lift 0.45s 0.22s backwards;
+  transition:
+    transform 0.26s,
+    background 0.26s;
+}
+#hero:not(.open) .ideas button:nth-child(2) {
+  animation-delay: 0.32s;
+}
+#hero:not(.open) .ideas button:nth-child(3) {
+  animation-delay: 0.42s;
+}
+#hero:not(.open) .ideas button:hover {
+  transform: translateY(-3px);
+  background: #fff3;
+}
+.cuisine {
+  animation: lift 0.5s calc(var(--i) * 0.046s) backwards;
+}
+.cuisine .photo {
+  animation: wave 4.8s calc(var(--i) * 0.22s) infinite ease-in-out;
+}
+@keyframes wave {
+  0%,
+  33%,
+  100% {
+    translate: 0 0;
+  }
+  15% {
+    translate: 0 -7px;
+    rotate: 5deg;
+  }
+}
+.cuisine:hover .photo {
+  transform: scale(1.09) rotate(-9deg);
+  box-shadow:
+    0 0 0 4px #ffcc82,
+    0 8px 19px #81290c38;
+}
+.arrive {
+  animation: arrive 0.56s cubic-bezier(0.17, 0.8, 0.26, 1) var(--lag) backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(31px) scale(0.95);
+  }
+}
+.card,
+.place {
+  transition:
+    transform 0.34s cubic-bezier(0.2, 0.8, 0.38, 1),
+    box-shadow 0.35s;
+}
+@media (hover: hover) {
+  .card:hover,
+  .place:hover {
+    transform: perspective(840px) translateY(-7px) rotateX(var(--rx, 0deg))
+      rotateY(var(--ry, 0deg));
+    box-shadow: 0 15px 35px -14px #63311255;
+  }
+}
+.card .add:hover,
+.menuRow .add:hover {
+  scale: 1.07;
+}
+.like.on .ic {
+  animation: pop 0.5s;
+}
+@keyframes pop {
+  50% {
+    transform: scale(1.4) rotate(-16deg);
+  }
+}
+.celebrate {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+.celebrate i {
+  width: 6px;
+  height: 9px;
+  position: absolute;
+  background: #ff682c;
+  border-radius: 40%;
+  rotate: var(--angle);
+  animation: scatter 0.72s cubic-bezier(0.08, 0.6, 0.38, 1) forwards;
+}
+.celebrate i:nth-child(3n) {
+  background: #ffb524;
+}
+.celebrate i:nth-child(3n + 2) {
+  background: #2d9466;
+}
+@keyframes scatter {
+  to {
+    transform: translateY(var(--reach)) rotate(190deg) scale(0.4);
+    opacity: 0;
+  }
+}
+#hero.dormant:not(.open) *,
+#hero.dormant:not(.open) *:before,
+#hero.dormant:not(.open) *:after {
+  animation-play-state: paused;
+}
+html.still #dishes,
+html.still #garnish {
+  translate: 0 0 !important;
+}
+html.still .outgoing {
+  display: none;
+}
+@media (max-width: 1100px) {
+  #hero {
+    --diameter: clamp(240px, 27vw, 300px);
+    --cx: 76%;
+  }
+  #featured {
+    bottom: 16px;
+    min-width: 184px;
+    gap: 10px;
+  }
+  #featured b {
+    font-size: 14px;
+  }
+  .g4,
+  .g7,
+  .g9 {
+    display: none;
+  }
+  #hero #motion,
+  #pages {
+    right: 10px;
+  }
+}
+@media (max-width: 780px) {
+  #hero {
+    --diameter: 29vw;
+    --cx: 78%;
+  }
+  #hero:not(.open) #composer {
+    width: 61%;
+  }
+  #hero:not(.open) .ideas {
+    max-width: 62%;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .halo,
+  #dishes {
+    top: 39%;
+  }
+  #featured {
+    bottom: 14px;
+    max-width: 37%;
+    min-width: 0;
+    padding: 9px;
+    gap: 6px;
+  }
+  #featured small {
+    font-size: 11px;
+  }
+  #pages {
+    flex-direction: row;
+    top: 10px;
+    right: 12px;
+    translate: none;
+  }
+  .pageDot {
+    width: 24px;
+    height: 26px;
+  }
+  .pageDot[aria-pressed="true"]:after {
+    width: 20px;
+    height: 20px;
+  }
+  #hero #motion {
+    width: 29px;
+    height: 29px;
+    bottom: auto;
+    top: 8px;
+    right: 117px;
+  }
+  .g0,
+  .g1,
+  .g2,
+  .g3 {
+    width: 7%;
+  }
+  .g1 {
+    top: 42%;
+  }
+  .g2 {
+    top: 13%;
+  }
+  .g3 {
+    top: 59%;
+  }
+}
+@media (max-width: 600px) {
+  #hero {
+    --diameter: clamp(115px, 35vw, 165px);
+    --cx: 77%;
+  }
+  #hero:not(.open) {
+    padding: 21px 14px 14px;
+  }
+  #welcome {
+    min-height: clamp(167px, 46vw, 204px);
+    padding: 6px 0;
+  }
+  #hero h1 {
+    font-size: clamp(28px, 7.3vw, 38px);
+    width: 51%;
+    line-height: 1;
+    letter-spacing: -1.2px;
+  }
+  #hero h1 em {
+    letter-spacing: -1.2px;
+  }
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.3px;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  #hero:not(.open) #composer {
+    width: 100%;
+  }
+  #hero:not(.open) .ideas {
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  #hero:not(.open) .ideas button {
+    font-size: clamp(9px, 2.7vw, 12px);
+    padding: 8px 6px;
+    gap: 3px;
+  }
+  .halo,
+  #dishes {
+    top: clamp(80px, 21vw, 99px);
+  }
+  #featured {
+    top: clamp(129px, 34vw, 166px);
+    bottom: auto;
+    max-width: 46%;
+    border-radius: 12px;
+    padding: 6px 9px;
+  }
+  #featured b {
+    font-size: 11px;
+  }
+  #featured small {
+    font-size: 10px;
+    margin-top: 1px;
+  }
+  .openDish {
+    display: none;
+  }
+  #pages {
+    top: clamp(136px, 36vw, 173px);
+    left: 48px;
+    right: auto;
+  }
+  #hero #motion {
+    top: clamp(134px, 36vw, 173px);
+    left: 15px;
+    right: auto;
+  }
+  .g0 {
+    left: 46%;
+    top: 12%;
+  }
+  .g1 {
+    left: 46%;
+    top: 33%;
+    width: 9%;
+  }
+  .g2 {
+    left: 88%;
+    top: 4%;
+  }
+  .g3 {
+    left: 87%;
+    top: 39%;
+  }
+  .g5,
+  .g6 {
+    width: 4%;
+    top: 6%;
+    left: 61%;
+  }
+  .g8,
+  .g6 {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .pageDot {
+    width: 20px;
+  }
+  #pages {
+    left: 44px;
+  }
+  #hero:not(.open) .ideas {
+    gap: 3px;
+  }
+  #hero:not(.open) .ideas button {
+    font-size: 9px;
+    padding: 7px 4px;
+  }
+}
+#pages .pageDot:hover,
+#pages .pageDot:active {
+  background: none;
+}
+@media (min-width: 781px) and (max-width: 990px) {
+  #hero:not(.open) #composer {
+    width: 55%;
+    padding: 7px 8px;
+  }
+  #hero:not(.open) .ideas {
+    gap: 6px;
+    max-width: 55%;
+    flex-wrap: wrap;
+  }
+  #hero:not(.open) .ideas button {
+    font-size: 11px;
+    padding: 8px;
+  }
+  #hero:not(.open) .ideas svg {
+    display: none;
+  }
+  #featured {
+    max-width: 30%;
+  }
+  .g1 {
+    left: 52%;
+    top: 46%;
+  }
+  .g2 {
+    left: 88%;
+  }
+}
+@media (min-width: 601px) and (max-width: 780px) {
+  #hero:not(.open) #composer {
+    width: 59%;
+  }
+  #hero:not(.open) .ideas {
+    max-width: 59%;
+  }
+  #hero:not(.open) .ideas button {
+    font-size: 11px;
+    padding: 7px 6px;
+  }
+  #hero:not(.open) .ideas svg {
+    display: none;
+  }
+  #featured {
+    max-width: 33%;
+    gap: 5px;
+    bottom: 12px;
+  }
+  #featured b {
+    font-size: 13px;
+  }
+  .g1 {
+    top: 32%;
+  }
+  .g3 {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  #featured {
+    left: auto;
+    right: 10px;
+    translate: 0;
+    max-width: 46%;
+    padding: 6px 8px;
+  }
+  #featured b {
+    font-size: clamp(10px, 2.78vw, 12px);
+  }
+  #hero h1 {
+    font-size: clamp(23px, 7vw, 38px);
+    width: 55%;
+  }
+  .g0 {
+    top: 8%;
+    left: 46%;
+  }
+  .g1 {
+    left: 45%;
+    top: 32%;
+  }
+  #steam {
+    opacity: 0.58;
+  }
+  #garnish .g2 {
+    left: 86%;
+  }
+  #hero #pages {
+    left: 52px;
+  }
+}
+@media (max-width: 370px) {
+  #hero #pages {
+    left: 46px;
+  }
+  #hero #motion {
+    left: 12px;
+  }
+}
+
+#greeting {
+  width: fit-content;
+}
+#deal,
+#empty,
+.place {
+  position: relative;
+}
+#deal:after,
+.card > .photo:after,
+.place > .photo:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    #fffcdd50 49%,
+    transparent 65%
+  );
+  transform: translateX(-110%);
+}
+#deal:after {
+  animation: polish 6.2s ease-in-out infinite;
+}
+.card:hover > .photo:after,
+.place:hover > .photo:after {
+  animation: highlight 0.75s ease-out;
+}
+@keyframes highlight {
+  to {
+    transform: translateX(110%);
+  }
+}
+@keyframes polish {
+  0%,
+  65% {
+    transform: translateX(-110%);
+  }
+  95%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+#deal .ticketIcon {
+  animation: tagSwing 4.2s infinite;
+}
+@keyframes tagSwing {
+  0%,
+  68%,
+  100% {
+    rotate: 0deg;
+  }
+  75%,
+  88% {
+    rotate: -19deg;
+  }
+  81%,
+  94% {
+    rotate: 12deg;
+  }
+}
+#fast button.active {
+  animation: toggleFilter 0.33s;
+}
+@keyframes toggleFilter {
+  50% {
+    transform: scale(0.92);
+  }
+}
+#empty:before,
+#empty:after {
+  content: "✦";
+  color: #e97735;
+  position: absolute;
+  left: 26%;
+  top: 22%;
+  font-size: 19px;
+  animation: twinkle 3s ease-in-out infinite;
+}
+#empty:after {
+  left: 72%;
+  top: 39%;
+  animation-delay: -1.2s;
+}
+#empty svg {
+  animation: bag 4.8s ease-in-out infinite;
+}
+@keyframes bag {
+  0%,
+  54%,
+  100% {
+    transform: none;
+  }
+  68% {
+    transform: translateY(-10px) rotate(-5deg);
+  }
+  80% {
+    transform: translateY(1px) rotate(2deg);
+  }
+  90% {
+    transform: translateY(-3px);
+  }
+}
+@media (min-width: 601px) and (max-width: 780px) {
+  #featured .openDish {
+    display: none;
+  }
+  #featured {
+    max-width: 35%;
+    padding: 8px 13px;
+  }
+  #hero {
+    --diameter: clamp(165px, 27vw, 193px);
+  }
+  .halo,
+  #dishes {
+    top: 44%;
+  }
+}
+@media (max-width: 370px) {
+  #dishTitle .tools {
+    gap: 5px;
+  }
+  #dishTitle .tools button {
+    padding: 8px;
+  }
+  #dishTitle h2 {
+    font-size: 18px;
+  }
+}

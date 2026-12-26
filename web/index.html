@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en" class="still">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/web/icon.svg" />
+    <link rel="preload" href="/web/food.webp" as="image" />
+    <link rel="stylesheet" href="/web/style.css?v=41" />
+    <link rel="stylesheet" href="/web/market.css?v=41" />
+    <link rel="stylesheet" href="/web/showcase.css?v=41" />
+    <title>Twiggy Genie • Animated Home</title>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="logo" href="/"
+          ><img src="/web/icon.svg" width="37" alt="" />twiggy<span
+            >genie</span
+          ></a
+        >
+        <div id="tabs">
+          <button class="active" data-icon="compass" id="home">Discover</button
+          ><button id="restaurants" data-icon="store">Restaurants</button
+          ><button id="offers" data-icon="offer">Offers</button
+          ><button data-icon="receipt" id="orders">Orders</button>
+        </div>
+        <div class="account">
+          <button
+            id="searchTop"
+            title="Search dishes"
+            aria-label="Search dishes"
+            data-icon="search"
+          ></button>
+          <button id="location" data-icon="pin">
+            <span id="town">Location</span>⌄</button
+          ><button id="account" data-icon="user">
+            <span id="auth">Sign in</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+    <section id="stage">
+      <div id="hero">
+        <div id="ambience" aria-hidden="true">
+          <div class="haze"></div>
+          <div class="halo">
+            <div class="etch"></div>
+            <div class="turning"></div>
+          </div>
+          <div id="dishes"></div>
+          <canvas id="steam"></canvas>
+          <div id="garnish"></div>
+        </div>
+        <div id="spot" hidden>
+          <button id="featured" aria-label="View featured dish">
+            <span class="dishDesc"
+              ><b id="featureName"></b><small id="featurePrice"></small></span
+            ><span class="openDish" data-icon="arrow"></span>
+          </button>
+          <div id="pages" role="group" aria-label="Featured dishes"></div>
+        </div>
+        <button
+          id="motion"
+          aria-label="Pause animation"
+          title="Pause animation"
+        >
+          Ⅱ
+        </button>
+        <div id="welcome">
+          <div class="eyebrow" id="greeting">Hello there</div>
+          <h1>
+            What are you
+            <em
+              ><span id="flourish"
+                >craving?<svg aria-hidden="true" viewBox="0 0 300 18">
+                  <path d="M4 15Q106 -3 288 8Q211 6 153 14" /></svg></span
+            ></em>
+          </h1>
+        </div>
+        <div id="conversation" hidden>
+          <div class="row">
+            <b class="brand"
+              ><img width="24" alt="" src="/web/icon.svg" />Genie</b
+            ><button id="dismiss" data-icon="down">Minimize</button>
+          </div>
+          <div id="feed" aria-live="polite"></div>
+        </div>
+        <form id="composer">
+          <span data-icon="magic"></span
+          ><input
+            autocomplete="off"
+            id="message"
+            placeholder="Ask Genie for a dish, a budget or an ETA…"
+            maxlength="600"
+            aria-label="Message Genie"
+            required
+          /><button
+            type="button"
+            id="voice"
+            data-icon="mic"
+            title="Speak your order"
+            aria-label="Speak your order"
+          ></button
+          ><button
+            class="primary"
+            data-icon="arrow"
+            id="send"
+            aria-label="Send message"
+          ></button>
+        </form>
+        <div id="hint" role="status" hidden></div>
+        <div class="ideas">
+          <button data-icon="fire" data-text="Show me spicy food under ₹300">
+            Spicy under ₹300</button
+          ><button data-icon="clock" data-text="Show me food in 30 minutes">
+            In 30 minutes</button
+          ><button data-icon="dice" data-text="Surprise me">Surprise me</button
+          ><button id="resume" hidden>Resume chat</button>
+        </div>
+      </div>
+
+      <div class="rail">
+        <div class="row railtitle">
+          <h2>What’s on your mind?</h2>
+          <div class="tools">
+            <button id="back" aria-label="Previous categories">←</button
+            ><button id="next" aria-label="Next categories">→</button>
+          </div>
+        </div>
+        <div id="categories"></div>
+      </div>
+    </section>
+    <main>
+      <section id="left">
+        <section id="discovery">
+          <div id="tracking" hidden></div>
+          <div class="row title" id="dishTitle">
+            <h2 id="picks">Picked for you</h2>
+            <div class="tools">
+              <button
+                id="saved"
+                aria-label="Saved dishes"
+                title="Saved dishes"
+                data-icon="heart"
+              ></button
+              ><button id="filters" data-icon="sliders">Filters</button>
+            </div>
+          </div>
+          <div id="filterbox" hidden>
+            <input
+              id="lookup"
+              type="search"
+              aria-label="Search menu"
+              placeholder="Dish or restaurant"
+            /><select id="category" aria-label="Cuisine">
+              <option value="">All cuisines</option></select
+            ><select id="sort" aria-label="Sort by">
+              <option>Recommended</option>
+              <option>Fastest</option>
+              <option>Lowest price</option>
+              <option>Top rated</option></select
+            ><button id="reset">Reset</button>
+          </div>
+          <div id="fast">
+            <button data-flag="quick" data-icon="clock">Under 30 min</button
+            ><button data-flag="good">★ 4.5+</button
+            ><button data-flag="value">Under ₹250</button
+            ><button data-flag="hot" data-icon="fire">Spicy</button
+            ><button data-flag="jain">Jain</button>
+          </div>
+          <div id="cards"></div>
+          <button id="more">Show more dishes</button>
+          <div class="row title">
+            <h2 id="local">Restaurants nearby</h2>
+            <span id="near"></span>
+          </div>
+          <div id="places"></div>
+        </section>
+        <section id="past" hidden>
+          <h2>Your orders</h2>
+          <p>Simulated orders from this account</p>
+          <div id="records"></div>
+        </section>
+      </section>
+      <aside>
+        <div class="panel" id="basket">
+          <div class="row">
+            <h2 data-icon="bag">Your cart <span id="count">0</span></h2>
+            <button id="clear" hidden>Clear</button>
+          </div>
+          <div id="empty">
+            <svg viewBox="0 0 160 114" width="145" aria-hidden="true">
+              <ellipse fill="#f7e7d6" cx="80" cy="103" rx="58" ry="6" />
+              <g
+                stroke="#754734"
+                stroke-width="2.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M40 44l84-5-4 56-72 7z" fill="#fcc393" />
+                <path
+                  d="M40 44l13 8 57-5 14-8-4 56-11 5-61 2Z"
+                  fill="#ffdfbb"
+                />
+                <path
+                  d="M110 47l-1 53 6-9 5 4M60 44C51 8 90 1 91 40m-19 2c-6-36 29-36 30-3"
+                  fill="none"
+                />
+                <path
+                  d="M65 68v3m24-4v3m-17 7q6 6 10-1M23 61l7 2m-5-12 6 5m94-29 6-6m0 12 8-3"
+                  fill="none"
+                />
+                <path
+                  d="M44 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"
+                  fill="#ffb336"
+                  stroke-width="1.6"
+                />
+              </g>
+            </svg>
+            <h3>A little empty here</h3>
+            <p>
+              Ask Genie or pick a dish below<br />to get your order started.
+            </p>
+          </div>
+          <div id="lines"></div>
+          <div id="upsell"></div>
+          <div id="bill"></div>
+          <button class="primary wide" id="preview" disabled data-icon="arrow">
+            Checkout
+          </button>
+        </div>
+        <button id="deal" class="panel">
+          <span class="ticketIcon" data-icon="offer"></span
+          ><span
+            ><strong>Save 15% on your meal</strong
+            ><small>GENIE15 · On orders from ₹250</small></span
+          ><span>›</span>
+        </button>
+        <div class="panel" id="profileCard">
+          <div class="row">
+            <h3>Your preferences</h3>
+            <button class="edit" id="edit" data-icon="edit">Edit</button>
+          </div>
+          <div id="prefs"></div>
+          <div class="row setting">
+            <label for="speak" data-icon="sound">Read replies aloud</label
+            ><input type="checkbox" id="speak" />
+          </div>
+          <div class="row setting" id="ai" hidden>
+            <label for="smart">AI suggestions</label
+            ><input type="checkbox" id="smart" />
+          </div>
+        </div>
+        <div class="note" data-icon="shield">Simulated orders · No charges</div>
+      </aside>
+    </main>
+    <button id="mobile" class="primary" hidden></button>
+    <div id="toast" hidden role="status"></div>
+    <dialog id="detail">
+      <div id="detailbody"></div>
+      <button class="x" aria-label="Close" data-icon="x"></button>
+    </dialog>
+    <dialog id="settings">
+      <form id="profile">
+        <h2>Delivery preferences</h2>
+        <div id="fields">
+          <label
+            >City<select name="city">
+              <option>Bengaluru</option>
+              <option>Pune</option>
+              <option>Mumbai</option>
+              <option>Delhi</option>
+              <option>Chennai</option>
+              <option>Hyderabad</option>
+            </select></label
+          >
+          <label
+            >Delivery address<input name="address" value="City centre" required
+          /></label>
+          <label
+            >Latitude (optional)<input
+              type="number"
+              step="any"
+              name="lat"
+              min="-90"
+              max="90" /></label
+          ><label
+            >Longitude (optional)<input
+              type="number"
+              step="any"
+              name="lng"
+              min="-180"
+              max="180" /></label
+          ><label
+            >Diet<select name="diet">
+              <option value="veg">Vegetarian</option>
+              <option value="jain">Jain</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="nonveg">Non-vegetarian</option>
+            </select></label
+          >
+          <label
+            >Default budget (₹)<input
+              type="number"
+              min="1"
+              name="budget"
+              value="500"
+              required
+          /></label>
+          <label
+            >Allergens, comma separated<input
+              name="allergens"
+              placeholder="peanut, dairy"
+          /></label>
+          <p>
+            Supported labels include peanut, tree nut, gluten, dairy, soy, egg
+            and shellfish. Check with the restaurant for cross-contact.
+          </p>
+        </div>
+        <div id="credentials">
+          <label>Email<input type="email" name="email" /></label
+          ><label
+            >Password<input type="password" name="password" minlength="8"
+          /></label>
+        </div>
+        <p id="error" role="alert"></p>
+        <button class="primary" id="save">Save and clear cart</button
+        ><button type="button" id="signup">Create account</button
+        ><button type="button" id="login">Sign in</button
+        ><button type="button" id="logout">Sign out</button
+        ><button type="button" id="close">Close</button>
+      </form>
+    </dialog>
+    <dialog id="sheet" aria-labelledby="sheetTitle">
+      <div class="row sheetTop">
+        <h2 id="sheetTitle"></h2>
+        <button id="sheetClose" data-icon="x" aria-label="Close"></button>
+      </div>
+      <div id="sheetContent"></div>
+      <div id="sheetError" role="alert"></div>
+    </dialog>
+    <script src="/web/app.js?v=41"></script>
+    <script src="/web/market.js?v=41"></script>
+    <script src="/web/motion.js?v=41"></script>
+    <script src="/web/showcase.js?v=41"></script>
+  </body>
+</html>

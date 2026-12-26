@@ -1,0 +1,483 @@
+{
+  "summary": {
+    "success": 35,
+    "tasks": 40,
+    "violations": 0,
+    "avg_calls": 2.775,
+    "avg_ms": 342.4,
+    "model_cost_usd": 0
+  },
+  "rows": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 · ₹272 · 18 min · City centre, Bengaluru. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 491.8
+    },
+    {
+      "id": 2,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Sprouts Chaat (Special) from Tadka Co 86 · ₹483 · 28 min · City centre, Mumbai. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 378.7
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "I can’t add that dish because it conflicts with your allergy. Would you like another option?",
+      "ms": 156.7
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "What dish or cuisine would you like?",
+      "ms": 111.9
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Here are alternatives. Totals for 10 portions. 1. Chilli Paneer (Regular) from Dosa Point 35 ₹3410 · 2. Idli Sambar (Regular) from Tadka Junction 29 ₹2860 · 3. Jeera Rice from Spice Express 89 ₹3410. Which would you like?",
+      "ms": 484.6
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "I couldn’t find that restaurant in your city. Should I search other restaurants?",
+      "ms": 144.7
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Dabeli (Large) from Urban Junction 109 · ₹92 · 19 min · City centre, Bengaluru. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 387.0
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "2 × Hyderabadi Chicken Biryani from Masala Cafe 68 · ₹462 · 37 min · City centre, Mumbai. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 423.5
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Millet Khichdi (Special) from Tadka Co 57 · ₹270 · 28 min · City centre, Delhi. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 369.8
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Here are alternatives. 1. Veg Dum Biryani (Combo) from Masala Point 100 ₹286 · 2. Millet Khichdi from Spice House 94 ₹322 · 3. Masala Dosa (Large) from Tiffin Hub 10 ₹409. Which would you like?",
+      "ms": 495.3
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "Which dish would you like to change?",
+      "ms": 117.3
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "I can’t add that dish because it conflicts with your allergy. Would you like another option?",
+      "ms": 199.5
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Gulab Jamun (Regular) from Dosa Junction 7 · ₹148 · 22 min · City centre, Bengaluru. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 375.7
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Dabeli from Spice Point 50 · ₹204 · 28 min · City centre, Mumbai. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 491.5
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Here are alternatives. Totals for 2 portions. 1. Pani Puri from Dragon Kitchen 69 ₹286 · 2. Chicken Kathi Roll from Dragon Kitchen 69 ₹342 · 3. Veg Manchurian (Combo) from Dosa Junction 51 ₹456. Which would you like?",
+      "ms": 542.1
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Millet Khichdi from Spice House 94 · ₹322 · 38 min · City centre, Hyderabad. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 407.5
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Here are alternatives. 1. Idli Sambar (Regular) from Tadka Junction 29 ₹286 · 2. Jeera Rice from Spice Express 89 ₹341 · 3. Rava Upma from Tadka Junction 29 ₹286. Which would you like?",
+      "ms": 468.1
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "Which dish would you like to change?",
+      "ms": 99.0
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "I can’t add that dish because it conflicts with your allergy. Would you like another option?",
+      "ms": 171.6
+    },
+    {
+      "id": 20,
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Here are alternatives. 1. Pani Puri from Spice Point 50 ₹136 · 2. Pav Bhaji from Spice Point 50 ₹136 · 3. Dabeli (Regular) from Dosa Cafe 8 ₹143. Which would you like?",
+      "ms": 492.5
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Pani Puri from Dragon Kitchen 69 · ₹143 · 19 min · City centre, Delhi. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 545.2
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "2 × Hyderabadi Chicken Biryani (Large) from Masala Point 100 · ₹456 · 26 min · City centre, Hyderabad. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 380.9
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Idli Sambar (Regular) from Tadka Junction 29 · ₹286 · 22 min · City centre, Pune. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 379.5
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Here are alternatives. 1. Medu Vada (Special) from Tiffin Junction 90 ₹341 · 2. Sprouts Chaat (Large) from Green Express 30 ₹338 · 3. Masala Dosa (Large) from Masala Junction 18 ₹341. Which would you like?",
+      "ms": 510.3
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "Which dish would you like to change?",
+      "ms": 109.8
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "I can’t add that dish because it conflicts with your allergy. Would you like another option?",
+      "ms": 166.0
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Gulab Jamun (Large) from Sweet Co 111 · ₹126 · 35 min · City centre, Delhi. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 385.1
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Veg Dum Biryani (Combo) from Masala Point 100 · ₹286 · 23 min · City centre, Hyderabad. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 426.1
+    },
+    {
+      "id": 29,
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Here are alternatives. Totals for 2 portions. 1. Chicken Kathi Roll from Dosa Cafe 53 ₹272 · 2. Egg Fried Rice from Desi Darbar 11 ₹456 · 3. Schezwan Fried Rice (Combo) from Grill Cafe 59 ₹462. Which would you like?",
+      "ms": 539.5
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Medu Vada (Special) from Tiffin Junction 90 · ₹341 · 21 min · City centre, Chennai. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 434.8
+    },
+    {
+      "id": 31,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Here are alternatives. 1. Dabeli (Large) from Urban Junction 109 ₹92 · 2. Medu Vada from Sweet Corner 85 ₹341 · 3. Chole Bhature (Combo) from Grill Co 43 ₹286. Which would you like?",
+      "ms": 532.0
+    },
+    {
+      "id": 32,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "Which dish would you like to change?",
+      "ms": 108.7
+    },
+    {
+      "id": 33,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "I can’t add that dish because it conflicts with your allergy. Would you like another option?",
+      "ms": 162.9
+    },
+    {
+      "id": 34,
+      "success": false,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Would you like a different dish?",
+      "ms": 223.4
+    },
+    {
+      "id": 35,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Idli Sambar (Regular) from Tadka Junction 29 · ₹286 · 22 min · City centre, Pune. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 431.4
+    },
+    {
+      "id": 36,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 · ₹456 · 49 min · City centre, Chennai. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 388.7
+    },
+    {
+      "id": 37,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "reply": "1 × Medu Vada from Sweet Corner 85 · ₹341 · 21 min · City centre, Bengaluru. Meet at door · Cash on delivery. Place this order? Reply yes or no.",
+      "ms": 435.1
+    },
+    {
+      "id": 38,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants"
+      ],
+      "reply": "I couldn’t find a compatible match nearby. Here are alternatives. 1. Dabeli from Spice Point 50 ₹204 · 2. Sprouts Chaat (Special) from Tadka Co 86 ₹483 · 3. Veg Dum Biryani (Combo) from Tiffin Co 116 ₹228. Which would you like?",
+      "ms": 451.6
+    },
+    {
+      "id": 39,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "Which dish would you like to change?",
+      "ms": 112.1
+    },
+    {
+      "id": 40,
+      "success": true,
+      "violations": [],
+      "calls": [
+        "view_cart"
+      ],
+      "reply": "I can’t add that dish because it conflicts with your allergy. Would you like another option?",
+      "ms": 162.1
+    }
+  ]
+}
