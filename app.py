@@ -1,22 +1,34 @@
+import asyncio
+import hashlib
+import hmac
 import inspect
-from pydantic import create_model
-import asyncio, hashlib, hmac, json, os, secrets, sqlite3, time
+import json
+import os
+import secrets
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse, JSONResponse
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
-from pydantic import Field
+from pydantic import Field, create_model
+
 import commerce as c
+import planner
+import storage
 from genie import converse
 
 local_hosts = ["localhost:*", "127.0.0.1:*", "localhost", "127.0.0.1"]
 public_hosts = [
-    h.strip() for h in (
-        os.getenv("PUBLIC_HOST", "").split(",") + [os.getenv("RENDER_EXTERNAL_HOSTNAME", "")]
-    ) if h.strip()
+    h.strip()
+    for h in (
+        os.getenv("PUBLIC_HOST", "").split(",")
+        + [os.getenv("RENDER_EXTERNAL_HOSTNAME", "")]
+    )
+    if h.strip()
 ]
 server = FastMCP(
     "Twiggy",
@@ -43,6 +55,14 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan)
 
 
+def authenticate(token):
+    with c.transaction() as db:
+        return db.execute(
+            'select "user" from sessions where hash=? and expires>?',
+            (c.digest(token), time.time()),
+        ).fetchone()
+
+
 class Identity:
     def __init__(self, app):
         self.app = app
@@ -55,15 +75,11 @@ class Identity:
                 and path not in ("/api/signup", "/api/login", "/api/eval/token")
             ):
                 auth = Request(scope).headers.get("authorization", "")
-                with c.transaction() as db:
-                    row = (
-                        db.execute(
-                            "select user from sessions where hash=? and expires>?",
-                            (c.digest(auth[7:]), time.time()),
-                        ).fetchone()
-                        if auth.startswith("Bearer ")
-                        else None
-                    )
+                row = (
+                    await asyncio.to_thread(authenticate, auth[7:])
+                    if auth.startswith("Bearer ")
+                    else None
+                )
                 if not row:
                     return await JSONResponse(
                         {"detail": "Bearer token required"},
@@ -105,8 +121,9 @@ def fresh(profile: c.Profile):
         return c.issue(
             db,
             db.execute(
-                "insert into users(profile) values(?)", (profile.model_dump_json(),)
-            ).lastrowid,
+                "insert into users(profile) values(?) RETURNING id",
+                (profile.model_dump_json(),),
+            ).fetchone()[0],
         )
 
 
@@ -117,10 +134,10 @@ def signup(data: Signup):
     with c.transaction() as db:
         try:
             key = db.execute(
-                "insert into users(email,password,profile) values(?,?,?)",
+                "insert into users(email,password,profile) values(?,?,?) RETURNING id",
                 (data.email.lower(), pw, data.profile.model_dump_json()),
-            ).lastrowid
-        except sqlite3.IntegrityError:
+            ).fetchone()[0]
+        except storage.duplicate_errors:
             raise HTTPException(409, "Email already registered")
         return c.issue(db, key)
 
@@ -150,7 +167,11 @@ def logout(request: Request):
 
 @app.get("/api/features")
 def features():
-    return {"smart": bool(os.getenv("GENIE_MODEL") and os.getenv("GENIE_CHAT_URL"))}
+    return {
+        "smart": bool(planner.provider()),
+        "provider": planner.provider(),
+        "storage": "postgresql" if storage.pool is not None else "sqlite",
+    }
 
 
 @app.get("/api/profile")
@@ -288,7 +309,7 @@ def rate_order(order_id: str, data: Rating):
 def history():
     with c.transaction() as db:
         keys = db.execute(
-            "SELECT id,created FROM orders WHERE user=? ORDER BY created DESC LIMIT 25",
+            'SELECT id,created FROM orders WHERE "user"=? ORDER BY created DESC LIMIT 25',
             (c.uid.get(),),
         ).fetchall()
         return [
@@ -332,7 +353,7 @@ async def events(key: str):
         last = ""
         while True:
             try:
-                status = c.track_order(key).status
+                status = (await asyncio.to_thread(c.track_order, key)).status
             except ValueError:
                 return
             if status != last:
@@ -352,8 +373,7 @@ web = Path(__file__).parent / "web"
 
 @app.get("/healthz", include_in_schema=False)
 def health():
-    with c.transaction() as db:
-        db.execute("SELECT 1 FROM users LIMIT 1").fetchone()
+    # Process liveness only. Initialization checks the DB before serving requests.
     return {"status": "ok", "restaurants": len(c.restaurants), "dishes": len(c.dishes)}
 
 

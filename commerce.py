@@ -1,9 +1,16 @@
-import os, sqlite3, time, json, secrets, hashlib, math
-from contextlib import contextmanager
+import hashlib
+import json
+import math
+import os
+import secrets
+import time
 from contextvars import ContextVar
 from pathlib import Path
 from typing import Literal
-from pydantic import BaseModel, Field, ConfigDict, field_validator, model_validator
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+import storage
 
 data = Path(__file__).parent / "twiggy_genie_v1"
 
@@ -92,27 +99,12 @@ dbpath = os.getenv("DB", "twiggy.db")
 uid = ContextVar("uid")
 
 
-@contextmanager
 def transaction():
-    db = sqlite3.connect(dbpath, isolation_level=None)
-    try:
-        db.execute("PRAGMA foreign_keys=ON")
-        db.execute("BEGIN IMMEDIATE")
-        yield db
-        db.commit()
-    finally:
-        db.close()
+    return storage.transaction(dbpath, uid.get(None))
 
 
 def initialize():
-    with transaction() as db:
-        db.executescript("""
-     CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,email TEXT UNIQUE,password TEXT,profile TEXT NOT NULL,cart TEXT DEFAULT '{}',ticket TEXT,dialog TEXT DEFAULT '{}');
-     CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,user INTEGER REFERENCES users,expires REAL);
-     CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,user INTEGER REFERENCES users,receipt TEXT,created REAL,cancelled INTEGER DEFAULT 0);
-     CREATE TABLE IF NOT EXISTS extras(user INTEGER REFERENCES users, name TEXT, value TEXT, PRIMARY KEY(user,name));
-     CREATE INDEX IF NOT EXISTS history ON orders(user,created);
-     """)
+    storage.initialize(dbpath)
 
 
 initialize()
@@ -254,11 +246,13 @@ def search_restaurants(
     exclude_allergens: list[str] = [],
     restaurant_id: str = "",
     city: str = "",
+    exclude_terms: list[str] = [],
 ) -> Results:
     """Find open local restaurants with compatible dishes. Prices in INR per item, ETA in minutes, spice 1–5. Profile always enforced."""
     with transaction() as db:
         p = read(db, "profile")
     blocked = set(normalize(exclude_allergens))
+    hidden = {term.strip().lower() for term in exclude_terms if term.strip()}
     groups = {}
     for d in dishes.values():
         r = restaurants[d["restaurant_id"]]
@@ -278,6 +272,7 @@ def search_restaurants(
         if (
             (veg and d["veg_type"] != "veg")
             or (diet and not allowed(d, diet))
+            or any(term in d["name"].lower() for term in hidden)
             or risks(d) & blocked
         ):
             continue
@@ -326,14 +321,14 @@ class Line(Dish):
 
 def extra(db, name, default=None):
     row = db.execute(
-        "SELECT value FROM extras WHERE user=? AND name=?", (uid.get(), name)
+        'SELECT value FROM extras WHERE "user"=? AND name=?', (uid.get(), name)
     ).fetchone()
     return json.loads(row[0]) if row else default
 
 
 def store(db, name, value):
     db.execute(
-        "INSERT OR REPLACE INTO extras VALUES(?,?,?)",
+        'INSERT INTO extras VALUES(?,?,?) ON CONFLICT("user",name) DO UPDATE SET value=excluded.value',
         (uid.get(), name, json.dumps(value)),
     )
 
@@ -415,6 +410,8 @@ def enforce(cart, rules):
             and not allowed(dish, rules["diet"])
         ):
             raise ValueError("That conflicts with the requested diet.")
+        if any(term in dish["name"].lower() for term in rules.get("exclude_terms", [])):
+            raise ValueError("That conflicts with a dish you excluded.")
         if risks(dish).intersection(normalize(rules.get("exclude_allergens", []))):
             raise ValueError("That conflicts with an ingredient you excluded.")
 
@@ -545,7 +542,7 @@ states = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
 
 def lookup(db, key):
     row = db.execute(
-        'select id,receipt,created,cancelled from orders where user=? and (?="" or id=?) order by created desc limit 1',
+        """select id,receipt,created,cancelled from orders where "user"=? and (CAST(? AS TEXT)='' or id=?) order by created desc limit 1""",
         (uid.get(), key, key),
     ).fetchone()
     if not row:
@@ -584,7 +581,8 @@ def cancel_order(order_id: str) -> Order:
         if order.status in states[3:]:
             raise ValueError("Too late to cancel")
         db.execute(
-            "update orders set cancelled=1 where id=? and user=?", (order_id, uid.get())
+            'update orders set cancelled=1 where id=? and "user"=?',
+            (order_id, uid.get()),
         )
         return lookup(db, order_id)
 
