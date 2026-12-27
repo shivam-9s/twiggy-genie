@@ -988,11 +988,14 @@ async function start() {
   const hour = new Date().getHours();
   $("greeting").textContent =
     hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  $("ai").hidden = !(await api("features")).smart;
+  const features = await api("features");
+  $("ai").hidden = !features.smart;
+  if (features.smart)
+    document.querySelector('label[for="smart"]').textContent = features.provider + " suggestions";
   $("smart").onchange = () => {
     if ($("smart").checked)
       $("smart").checked = confirm(
-        "Send eligible food requests to the model configured on this server for suggestions? Avoid including private details.",
+        `Send food search messages to ${features.provider} for suggestions? Avoid private details. Free-tier providers may use requests to improve their models. You still choose each dish and confirm checkout.`,
       );
   };
   await loadProfile();

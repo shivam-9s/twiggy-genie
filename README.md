@@ -1,4 +1,6 @@
-# Twiggy Genie 4.1 · Animated Home
+# Twiggy Genie 4.2 · PostgreSQL and Gemini
+
+[Open Twiggy Genie](https://twiggy-genie-ko06.onrender.com/) · [API docs](https://twiggy-genie-ko06.onrender.com/docs) · [MCP endpoint](https://twiggy-genie-ko06.onrender.com/mcp) (requires a bearer token)
 
 A local food-ordering assistant with a remote-capable MCP endpoint, a FastAPI commerce service, and a streaming web interface. Includes the supplied Twiggy v1 JSON and CSV files for 120 restaurants, 3,000 dishes and 40 prompts. Supports English and limited Hinglish. The default mode requires no API key and incurs no inference charges. All orders are simulated.
 
@@ -6,7 +8,25 @@ A local food-ordering assistant with a remote-capable MCP endpoint, a FastAPI co
 
 [Deploy the demo to Render](https://render.com/deploy?repo=https://github.com/shivam-9s/twiggy-genie)
 
-The included render.yaml runs a single free Docker web service. No payment service is connected. Use fictional addresses and disposable demo credentials. Render's [free service limits](https://render.com/docs/free) include idle spin-down and temporary local storage. The SQLite database resets on restart, redeploy or spin-down. For durable use, provision persistent storage before accepting real account data.
+The included render.yaml runs a single free Docker web service. No payment service is connected. Use fictional addresses and disposable demo credentials. Render's [free service limits](https://render.com/docs/free) include idle spin-down and temporary local storage. Without DATABASE_URL, local SQLite data can be lost on restart, redeploy or spin-down.
+
+### Connect persistent storage and Gemini
+
+In the Render web service, open **Environment**. Add the following server-side secrets. Never paste secrets into chat, screenshots, frontend code or GitHub.
+
+| Variable | Source and purpose |
+| --- | --- |
+| `DATABASE_URL` | Full PostgreSQL URL from [Neon](https://console.neon.tech/) → Connect → Connection pooling, including TLS parameters. Use a dedicated empty project. |
+| `GEMINI_API_KEY` | A key for a dedicated, unbilled [Google AI Studio](https://aistudio.google.com/apikey) project. Keep billing disabled for the demo. |
+| `GEMINI_MODEL` | Optional model override. Defaults to `gemini-3.1-flash-lite`. |
+
+Save both values and deploy the latest commit. Auto-deploy is off. The server creates the private `twiggy` schema and tables at startup. An unavailable configured PostgreSQL database fails startup to prevent writes to a different store. Removing DATABASE_URL selects SQLite again. Switching databases starts a separate store and does not migrate prior SQLite data. Back up any data you need before replacing a service.
+
+For local Windows testing you can set the same variables for the terminal session before starting the app. No .env file is loaded automatically. Local SQLite and local parsing both work without cloud credentials.
+
+To test Gemini, open **Your preferences → Gemini suggestions**, opt in, then try “Kuch chatpata dikhao, budget 300 hai, paneer nahi chahiye, 25 minute mein”. Expand the trace. A Gemini event means a validated model filter was received. A local search event indicates fallback. Suggestions require a selection and checkout requires confirmation. The model can only propose filters. An excluded dish term filters menu names, not ingredients. Always configure allergies in the profile.
+
+The authenticated `GET /api/features` endpoint returns the configured storage and planner names. To test real provider access using a synthetic prompt, run `python verify_live.py https://your-service.onrender.com --integrations`. This uses one Gemini request and checks for a recommendation with no cart edit or order. The standard check does not call Gemini.
 
 The container reads PORT and RENDER_EXTERNAL_HOSTNAME, and routes Genie back to its own MCP endpoint. Set PUBLIC_HOST only for additional custom hostnames. After deployment, check /healthz and run `python verify_live.py https://your-service.onrender.com` with the assigned URL. This creates a fresh test profile, verifies MCP, requests a chat preview, checks that no order was placed and logs out. Allow extra time on cold start.
 
@@ -35,7 +55,7 @@ Open [Genie](http://127.0.0.1:8000) or [interactive API docs](http://127.0.0.1:8
 
 ## Version 3 shopping and delivery
 
-To try this version alongside an existing installation, stop the old server with Ctrl+C. Extract the full archive to a separate folder and run start.bat. No new Python packages are needed. To retain local account history, copy a backup of the old twiggy.db into the new project folder while both servers are stopped, before starting the new version. Each tab uses a guest identity unless you sign in. Existing guest sessions can expire. Never commit or share your database.
+To try this version alongside an existing installation, stop the old server with Ctrl+C. Extract the full archive to a separate folder and run start.bat. Install the current requirements when upgrading an existing virtual environment. To retain local account history, copy a backup of the old twiggy.db into the new project folder while both servers are stopped, before starting the new version. Each tab uses a guest identity unless you sign in. Existing guest sessions can expire. Never commit or share your database.
 
 - Browse food categories, open a restaurant's searchable menu, tap a dish to adjust portions, or filter by price, rating, spice, Jain eligibility and ETA. Hearts save dishes to your account.
 - Select your city in the header to add a labelled demo address. Address changes within one city preserve a compatible cart. Saving the full diet or city profile clears the cart.
@@ -61,7 +81,7 @@ To try this version alongside an existing installation, stop the old server with
 
 ## Optional model-assisted recommendations
 
-The default agent works without a model or account. To add natural language interpretation to discovery, configure an OpenAI-compatible chat-completions server that supports tool calls. In the PowerShell session that will launch Uvicorn, specify the complete URL and model name for your own service. For example, for a local service listening on port 1234:
+The default agent works without a model or account. GEMINI_API_KEY takes precedence over the compatibility settings below. To add natural language interpretation to discovery, configure an OpenAI-compatible chat-completions server that supports tool calls. In the PowerShell session that will launch Uvicorn, specify the complete URL and model name for your own service. For example, for a local service listening on port 1234:
 
 ```powershell
 $env:GENIE_CHAT_URL = "http://127.0.0.1:1234/v1/chat/completions"
@@ -69,7 +89,7 @@ $env:GENIE_MODEL = "replace-with-your-loaded-model"
 python -m uvicorn app:app
 ```
 
-For a hosted endpoint, use HTTPS and supply GENIE_API_KEY through your environment if required. Never commit keys. Enable AI suggestions under preferences and accept the notice. Eligible requests send the normalized text to your configured provider, which may charge for usage. No cart, credentials, account data or restaurant descriptions are automatically included in the model messages. Avoid typing sensitive data. The model can propose only search_restaurants arguments. The server validates arguments before dispatching the search over MCP. Proposed dishes require a separate selection. Model errors fall back to local parsing. This path was tested with a mock transport. The recorded evaluation uses the local parser alone.
+For a hosted endpoint, use HTTPS and supply GENIE_API_KEY through your environment if required. Never commit keys. Enable AI suggestions under preferences and accept the notice. Eligible requests send the search text to your configured provider, which may charge for usage. No cart, credentials, account data or restaurant descriptions are automatically included in the model messages. Avoid typing sensitive data. The model can propose only search_restaurants arguments. The server validates arguments before dispatching the search over MCP. Proposed dishes require a separate selection. Model errors fall back to local parsing. This path was tested with a mock transport. The recorded evaluation uses the local parser alone.
 
 ## Connect a client
 
@@ -114,7 +134,7 @@ python -m unittest -v
 python evaluate.py
 ```
 
-30 tests passed locally on Python 3.12. For an additional browser test, install Playwright in a development environment with python -m pip install playwright, run python -m playwright install chromium and then python browser_check.py. Speech responses in this test are simulated. The evaluation creates a fresh user per prompt and calls the streaming chat endpoint, which calls MCP over HTTP. It compares replies, trace events and resulting carts against the supplied expectations and catalogue. See results.json for every response and latency.
+35 tests passed locally on Python 3.12 with PostgreSQL 16 and again with SQLite. Use isolated databases, including when setting DATABASE_URL in the test process. The suite creates users and simulated orders. For an additional browser test, install Playwright in a development environment with python -m pip install playwright, run python -m playwright install chromium and then python browser_check.py. Speech responses in this test are simulated. The evaluation creates a fresh user per prompt and calls the streaming chat endpoint, which calls MCP over HTTP. It compares replies, trace events and resulting carts against the supplied expectations and catalogue. See results.json for every response and latency.
 
 | Local first-turn metric | Result |
 |---|---:|
@@ -135,7 +155,7 @@ docker build -t twiggy-genie .
 docker run --rm -p 8000:8000 -v twiggy-data:/data -e PUBLIC_HOST=food.example.org twiggy-genie
 ```
 
-Replace the sample host with your public hostname. Put an HTTPS proxy in front of port 8000, preserve Host, disable buffering for streams and rate-limit account creation and login. Use one replica and a writable persistent disk. DB sets the SQLite path. MCP_URL defaults to http://127.0.0.1:8000/mcp and must match the internal server port. BASE_URL configures test scripts. The open evaluation endpoint is for this challenge. Avoid real personal data. The Docker configuration and Windows launcher were prepared but not executed locally.
+Replace the sample host with your public hostname. Put an HTTPS proxy in front of port 8000, preserve Host, disable buffering for streams and rate-limit account creation and login. Use one replica with DATABASE_URL or a durable disk for SQLite. DB sets the SQLite path. MCP_URL defaults to http://127.0.0.1:8000/mcp and must match the internal server port. BASE_URL configures test scripts. The open evaluation endpoint is for this challenge. Avoid real personal data. The Docker configuration and Windows launcher were prepared but not executed locally.
 
 To publish an extracted archive with GitHub CLI, run the following once in the extracted project directory using your GitHub account after unlock.
 

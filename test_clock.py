@@ -17,9 +17,9 @@ class Clock(unittest.TestCase):
         c.initialize()
         with c.transaction() as db:
             key = db.execute(
-                "insert into users(profile) values(?)",
+                "insert into users(profile) values(?) RETURNING id",
                 (c.Profile(diet="veg", city="Bengaluru").model_dump_json(),),
-            ).lastrowid
+            ).fetchone()[0]
         self.key = key
         self.addCleanup(c.uid.reset, c.uid.set(key))
         c.add_to_cart("D0001")

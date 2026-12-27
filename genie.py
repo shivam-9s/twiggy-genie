@@ -1,10 +1,16 @@
-import asyncio, os, re, logging
+import asyncio
+import logging
+import os
+import re
+import secrets
+import time
+
 import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+
 import commerce as c
-import secrets, time
-from planner import plan
+from planner import plan, provider
 
 
 class StopTurn(Exception):
@@ -23,6 +29,21 @@ def describe(cart):
         ", ".join(f"{x['quantity']} × {x['name']}" for x in cart["items"])
         + f" from {cart['items'][0]['restaurant']} · ₹{cart['total']} · {cart['eta_minutes']} min · {cart['address']}, {cart['city']}"
     )
+
+
+def state():
+    with c.transaction() as db:
+        return c.read(db, "dialog"), c.read(db, "profile")
+
+
+def clear_ticket():
+    with c.transaction() as db:
+        c.write(db, ticket={})
+
+
+def check_replacement(dish_id, quantity, requested):
+    with c.transaction() as db:
+        c.enforce(c.snapshot(db, {dish_id: quantity}), requested)
 
 
 def remember(**kw):
@@ -73,9 +94,7 @@ words = set(" ".join(names).split()) - {"veg", "egg", "butter", "large"}
 
 async def turn(text, call, emit, review=None, smart=False):
     s = text.strip().lower().rstrip("!.? ").replace("biryanis", "biryani")
-    with c.transaction() as db:
-        dialog = c.read(db, "dialog")
-        p = c.read(db, "profile")
+    dialog, p = await asyncio.to_thread(state)
     pending = dialog.get("id")
     limits = dialog.get("limits", {})
     affirmative = {"yes", "yes please", "confirm", "haan", "ha", "yes confirm"}
@@ -88,11 +107,13 @@ async def turn(text, call, emit, review=None, smart=False):
     ):
         return "That review is no longer current. Review your cart again."
     if not accepting_switch:
-        remember(limits=limits)
+        await asyncio.to_thread(remember, limits=limits)
 
-    def offer(a, second=False):
+    async def offer(a, second=False):
         marker = secrets.token_hex(12)
-        remember(id=a["confirmation_id"], review=marker, limits=limits)
+        await asyncio.to_thread(
+            remember, id=a["confirmation_id"], review=marker, limits=limits
+        )
         emit(
             {
                 "preview": a.get("total", a.get("cart", {}).get("total")),
@@ -106,7 +127,7 @@ async def turn(text, call, emit, review=None, smart=False):
             return "Please request a cart preview first. What would you like?"
         order = await call("place_order", confirmation_id=pending)
         if order["status"] == "CONFIRM_AGAIN":
-            offer(order, True)
+            await offer(order, True)
             bill = order["cart"]
             reason = (
                 "The subtotal exceeds ₹2,000."
@@ -117,8 +138,7 @@ async def turn(text, call, emit, review=None, smart=False):
         emit({"order": order["order_id"]})
         return "Order placed! Your order number is " + order["order_id"] + "."
     if s in ("no", "nope", "nahi", "stop"):
-        with c.transaction() as db:
-            c.write(db, ticket={})
+        await asyncio.to_thread(clear_ticket)
         return "I haven’t placed anything. Your cart is unchanged."
     if s in ("clear", "clear cart", "empty cart", "remove everything"):
         await call("add_to_cart", dish_id="", mode="clear")
@@ -153,7 +173,7 @@ async def turn(text, call, emit, review=None, smart=False):
         if not cart["items"]:
             return "Your cart is empty. What would you like?"
         a = await call("preview_order")
-        offer(a)
+        await offer(a)
         warning = " Above your default budget." if a["over_budget"] else ""
         if a["requires_extra_confirmation"]:
             warning += " I’ll ask twice."
@@ -171,11 +191,9 @@ async def turn(text, call, emit, review=None, smart=False):
             + " Place this order? Reply yes or no."
         )
 
-    def propose_switch(dish, quantity, requested):
+    async def propose_switch(dish, quantity, requested):
         try:
-            with c.transaction() as db:
-                replacement = c.snapshot(db, {dish["id"]: quantity})
-                c.enforce(replacement, requested)
+            await asyncio.to_thread(check_replacement, dish["id"], quantity, requested)
         except ValueError:
             return "That selection conflicts with your current limits. Your cart is unchanged."
         marker = secrets.token_hex(12)
@@ -186,7 +204,9 @@ async def turn(text, call, emit, review=None, smart=False):
             "limits": requested,
             "expires": time.time() + 300,
         }
-        remember(limits=dialog.get("limits", {}), switch=change, review=marker)
+        await asyncio.to_thread(
+            remember, limits=dialog.get("limits", {}), switch=change, review=marker
+        )
         emit({"switch": marker})
         return (
             f"One restaurant per order. Replace {describe(cart)} with "
@@ -205,7 +225,7 @@ async def turn(text, call, emit, review=None, smart=False):
         dish = next((d for d in menu["dishes"] if d["id"] == candidate["id"]), None)
         if not dish or dish["restaurant_id"] == items[0]["restaurant_id"]:
             return "Please review the current menu and select your dish again."
-        return propose_switch(dish, int(selected[2] or 1), limits)
+        return await propose_switch(dish, int(selected[2] or 1), limits)
 
     if accepting_switch:
         limits = switch["limits"]
@@ -220,13 +240,14 @@ async def turn(text, call, emit, review=None, smart=False):
     if s in ("switch cart", "replace cart"):
         return "There’s no pending restaurant change. Which dish would you like?"
 
-    def show_page(candidates, quantity, requested, lead, query):
+    async def show_page(candidates, quantity, requested, lead, query):
         options = candidates[:3]
         if not options:
             return "There are no more matches for those filters. What would you like to change?"
         marker = secrets.token_hex(12)
         remaining = [d["id"] for d in candidates[3:]]
-        remember(
+        await asyncio.to_thread(
+            remember,
             limits=dialog.get("limits", {}),
             requested=requested,
             options=[d["id"] for d in options],
@@ -262,7 +283,7 @@ async def turn(text, call, emit, review=None, smart=False):
             return "You’ve seen every match. Which filter would you like to change?"
         result = await call("search_restaurants", **dialog["query"])
         eligible = {x["id"]: x for r in result["restaurants"] for x in r["dishes"]}
-        return show_page(
+        return await show_page(
             [eligible[k] for k in dialog["remaining"] if k in eligible],
             dialog["quantity"],
             dialog["requested"],
@@ -296,10 +317,10 @@ async def turn(text, call, emit, review=None, smart=False):
     ):
         resize = dialog["resize"]
         if resize["total"] > int(budget[1]):
-            remember(limits=limits, resize=resize)
+            await asyncio.to_thread(remember, limits=limits, resize=resize)
             return f"That edit would cost ₹{resize['total']}. What new budget should I use?"
         limits["cap"] = int(budget[1])
-        remember(limits=limits)
+        await asyncio.to_thread(remember, limits=limits)
         cart = await call(
             "add_to_cart", dish_id=resize["id"], quantity=resize["quantity"], mode="set"
         )
@@ -314,18 +335,24 @@ async def turn(text, call, emit, review=None, smart=False):
             return "There’s no current list to choose from. What would you like to see?"
         index = {"first": 0, "second": 1, "third": 2, "1": 0, "2": 1, "3": 2}[choose[1]]
         if index >= len(dialog["options"]):
-            remember(**dialog)
+            await asyncio.to_thread(remember, **dialog)
             return "Which of the listed options would you like?"
         key = dialog["options"][index]
         limits = dialog["requested"]
         quantity = dialog["quantity"]
         dish = c.validate(c.dishes[key], p)
         if items and dish["restaurant_id"] != items[0]["restaurant_id"]:
-            return propose_switch(dish, quantity, limits)
-        remember(limits=limits)
+            return await propose_switch(dish, quantity, limits)
+        await asyncio.to_thread(remember, limits=limits)
         cart = await call("add_to_cart", dish_id=key, quantity=quantity)
         return await preview()
     s = re.sub(r"\b(dosas|idlis|rolls|salads|thalis)\b", lambda m: m[0][:-1], s)
+    s = re.sub(r"\b(moongphali|moongfali|mungfali)\b", "peanut", s)
+    s = re.sub(r"\b(chatpata|chatpati|teekhi)\b", "spicy", s)
+    s = re.sub(
+        r"\b(\d+)\s*(?:minute[s]?|mins?)\s*(?:mein|me|ke andar)\b", r"\1 minutes", s
+    )
+    s = re.sub(r"\b(\d+)\s*(?:rs|rupaye|rupees?)\b", r"₹\1", s)
     s = re.sub(r"\b(meetha|sweet dish|something sweet|sweets)\b", "dessert", s)
     s = re.sub(r"\b(fatafat|jaldi|quick|fast)\b", "in 30 minutes", s)
     s = re.sub(r"\b(zyada|bahut) teekha\b", "spicy", s)
@@ -375,7 +402,8 @@ async def turn(text, call, emit, review=None, smart=False):
                 and "cap" in limits
                 and cart["total"] + (q - old["quantity"]) * old["price"] > limits["cap"]
             ):
-                remember(
+                await asyncio.to_thread(
+                    remember,
                     limits=limits,
                     resize=dict(
                         id=old["id"],
@@ -392,7 +420,31 @@ async def turn(text, call, emit, review=None, smart=False):
         return "How many portions between 1 and 100 would you like?"
     if re.search(r"\b(vegan|kosher|halal|keto|fish allergy)\b", s):
         return "I can’t verify that dietary requirement from this menu."
+    exclusions = []
+
+    def negative(m):
+        term = m[1] or m[2]
+        exclusions.append(term)
+        return " no egg " if term == "egg" else " "
+
+    ingredient = r"(paneer|chicken|mutton|egg|prawn|fish|crab)"
+    s = re.sub(
+        r"\b(?:(?:without|avoid|no|exclude|bina)\s+"
+        + ingredient
+        + r"|"
+        + ingredient
+        + r"\s+(?:nahi|nahin|mat|nhi|nahi chahiye))\b",
+        negative,
+        s,
+    )
+    s = re.sub(
+        r"\b(peanuts?|milk|dairy|gluten|soy|nuts?|shellfish)\s+(?:nahi|nahin|mat|nhi|se allergy)\b",
+        r"no \1",
+        s,
+    )
     f = filters(s)
+    if exclusions or (items and limits.get("exclude_terms")):
+        f["exclude_terms"] = sorted(set(exclusions + limits.get("exclude_terms", [])))
     if items:
         f["exclude_allergens"] = sorted(
             set(f["exclude_allergens"] + limits.get("exclude_allergens", []))
@@ -418,10 +470,40 @@ async def turn(text, call, emit, review=None, smart=False):
     )
     if cap is None:
         cap = limits.get("cap")
+    explore = bool(
+        exclusions
+        or re.search(
+            r"\b(show|suggest|find|list|options|recommendations|compare|browse|menu|choices|ideas|dikhao|batao)\b",
+            s,
+        )
+    )
+    model_search = False
+    if smart and provider() and not exact and not swap:
+        # Gemini may refine discovery. Never let a model failure turn a suggestion
+        # into an automatic cart edit, or let it override an explicit constraint.
+        explore = True
+        extra = await plan(text)
+        if extra:
+            model_search = True
+            if cap is None:
+                cap = extra.get("max_price")
+            for key in ("exclude_terms", "exclude_allergens"):
+                if key in extra:
+                    f[key] = sorted(set(f.get(key, [])) | set(extra[key]))
+            for key in ("diet", "max_eta", "cuisine", "query"):
+                if key in extra and key not in f:
+                    f[key] = extra[key]
+            if "min_spice" not in f and "max_spice" not in f:
+                for key in ("min_spice", "max_spice"):
+                    if key in extra:
+                        f[key] = extra[key]
+            emit({"planner": provider() + " proposed search filters"})
+        else:
+            emit({"planner": "Using local search. No model filters available."})
     limits = {
         k: v
         for k, v in f.items()
-        if k in ("diet", "veg", "max_eta", "exclude_allergens")
+        if k in ("diet", "veg", "max_eta", "exclude_allergens", "exclude_terms")
     }
     if cap is not None:
         limits["cap"] = cap
@@ -466,21 +548,6 @@ async def turn(text, call, emit, review=None, smart=False):
         return "Non-vegetarian dishes conflict with your diet. Would you like a vegetarian option?"
     if terms:
         f["query"] = " ".join(terms)
-    explore = bool(
-        re.search(
-            r"\b(show|suggest|find|list|options|recommendations|compare|browse|menu|choices|ideas|dikhao|batao)\b",
-            s,
-        )
-    )
-    model_search = False
-    if smart and not exact and not swap and (explore or not terms):
-        extra = await plan(s)
-        if extra:
-            model_search = True
-            for key, value in extra.items():
-                if key not in f and value:
-                    f[key] = value
-            emit({"planner": "Search filters proposed by model"})
     if (
         not terms
         and not model_search
@@ -498,7 +565,15 @@ async def turn(text, call, emit, review=None, smart=False):
                 "max_eta",
             ]
         )
-        and not explore
+        and (
+            not explore
+            or (
+                smart
+                and provider()
+                and not exclusions
+                and not re.search(r"\b(show|list|suggest|find|menu|options)\b", s)
+            )
+        )
         and not re.search(
             r"lunch|dinner|breakfast|recommend|surprise|vegetarian|khana", s
         )
@@ -611,14 +686,14 @@ async def turn(text, call, emit, review=None, smart=False):
             lead = f"These are from other restaurants. Your cart at {items[0]['restaurant']} stays unchanged until you approve a switch."
         if q > 1:
             lead += f" Totals for {q} portions."
-        return show_page(list(picks.values()), q, limits, lead, f)
+        return await show_page(list(picks.values()), q, limits, lead, f)
     x = ranked[0]
     if items and not swap:
         try:
             c.enforce(c.Cart.model_validate(cart), limits)
         except ValueError:
             return "The current cart conflicts with that request. Would you like to clear it first?"
-    remember(limits=limits)
+    await asyncio.to_thread(remember, limits=limits)
     cart = await call(
         "add_to_cart",
         dish_id=x["id"],

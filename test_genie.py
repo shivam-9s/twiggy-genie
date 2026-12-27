@@ -41,6 +41,40 @@ class Live(unittest.TestCase):
         )
         return "".join(e.get("delta", "") for e in events)
 
+    def test_concurrent_checkout(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        self.post("add_to_cart", dish_id="D0001")
+        ticket = self.post("preview_order")["confirmation_id"]
+
+        def checkout(dummy):
+            return self.h.post(
+                "/api/place_order", json={"confirmation_id": ticket}
+            ).status_code
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertCountEqual(pool.map(checkout, range(2)), [200, 400])
+        self.assertEqual(len(self.h.get("/api/orders").json()), 1)
+
+    def test_hinglish_constraints(self):
+        events = self.events(
+            "Bhai, kuch chatpata, budget 300 hai, paneer nahi chahiye aur 25 minute mein aa jaana chahiye"
+        )
+        search = next(
+            e["inputs"] for e in events if e.get("tool") == "search_restaurants"
+        )
+        self.assertEqual(
+            (search["max_price"], search["max_eta"], search["min_spice"]), (300, 25, 4)
+        )
+        self.assertEqual(search["exclude_terms"], ["paneer"])
+        self.assertFalse(self.post("view_cart")["items"])
+        for event in events:
+            for choice in event.get("choices", []):
+                self.assertNotIn("paneer", choice["name"].lower())
+                self.assertLessEqual(choice["eta_minutes"], 25)
+                self.assertLessEqual(choice["price"], 300)
+                self.assertGreaterEqual(choice["spice_level"], 4)
+
     def test_discount_and_receipt(self):
         self.post("add_to_cart", dish_id="D0001")
         old = self.post("preview_order")["confirmation_id"]
