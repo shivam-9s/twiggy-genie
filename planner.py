@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import os
 import re
 import time
@@ -77,7 +78,9 @@ def gemini_schema():
         if "items" in prop:
             item["items"] = field(prop["items"])
         if "enum" in prop:
-            item["enum"] = prop["enum"]
+            # Omit the local empty default. Gemini only needs valid menu choices.
+            item["enum"] = [value for value in prop["enum"] if value]
+            item["format"] = "enum"
         return item
 
     fields = SearchPlan.model_json_schema()["properties"]
@@ -115,7 +118,20 @@ async def gemini(h, text):
             "generationConfig": {"maxOutputTokens": 512},
         },
     )
-    candidates = response.raise_for_status().json()["candidates"]
+    if response.is_error:
+        # Only log a fixed category. Never echo upstream payloads, prompts or keys.
+        body = response.text.lower()
+        category = next((kind for kind, terms in (
+            ("credentials", ("api key", "api_key", "credential")),
+            ("region", ("location", "region")),
+            ("schema", ("schema", "parameters", "invalid json", "enum", "tools[")),
+            ("quota", ("quota", "resource_exhausted")),
+            ("model", ("models/", "model is")),
+            ("billing", ("billing", "free tier")),
+        ) if any(term in body for term in terms)), "other")
+        logging.getLogger(__name__).warning("Gemini search failure %d (%s)", response.status_code, category)
+        return {}
+    candidates = response.json()["candidates"]
     if len(candidates) != 1 or candidates[0].get("finishReason") != "STOP":
         return {}
     parts = candidates[0]["content"]["parts"]
